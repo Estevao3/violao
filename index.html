@@ -50,7 +50,7 @@ select{width:100%;background:var(--panel2);color:var(--text);border:1px solid #4
 <div><strong>NOTA-RAIZ</strong><span id="rootPosition"></span></div>
 <div><strong>CASA DE REFERÊNCIA</strong><span id="position"></span></div>
 </div>
-<div class="theory"><strong>Como ler:</strong> as cordas aparecem da mais grossa (6ª, Mi grave) à mais fina (1ª, Mi agudo). Os números nos círculos indicam os dedos. A casa indicada no topo é a primeira casa mostrada no desenho.</div>
+<div class="theory"><strong>Como ler:</strong> as cordas aparecem da mais grossa (6ª, Mi grave) à mais fina (1ª, Mi agudo). Os números nas bolinhas indicam os dedos; a faixa representa a pestana. A casa indicada no topo é a primeira casa mostrada no desenho.</div>
 </section>
 <section class="card">
 <strong>O que este seletor está mostrando?</strong>
@@ -64,10 +64,10 @@ const enh={'C♯':'C♯ / D♭','D♯':'D♯ / E♭','F♯':'F♯ / G♭','G♯'
 const tuning=[4,9,2,7,11,4]; // 6ª -> 1ª: E A D G B E
 const forms={
  E:{rootString:0,offset:[0,2,2,1,0,0],fingers:[0,2,3,1,0,0],name:'Mi',barre:'Pestana com o indicador na casa da nota-raiz, atravessando as seis cordas.'},
- A:{rootString:1,offset:[null,0,2,2,2,0],fingers:[0,1,3,3,3,1],name:'Lá',barre:'Pestana com o indicador na casa da nota-raiz; os dedos 3 fazem a pequena pestana na casa +2.'},
- D:{rootString:2,offset:[null,null,0,2,3,2],fingers:[0,0,1,2,4,3],name:'Ré',barre:'Forma curta, sem pestana completa: quatro cordas mais agudas.'},
- C:{rootString:1,offset:[null,0,-1,-3,-2,-3],fingers:[0,4,3,1,2,1],name:'Dó',barre:'Forma móvel difícil: o indicador pode precisar alcançar as posições repetidas na casa mais baixa.'},
- G:{rootString:0,offset:[0,-1,-3,-3,-3,0],fingers:[3,1,2,1,1,4],name:'Sol',barre:'Forma móvel ampla; os dedos podem precisar de ajustes. Use o desenho como mapa das notas.'}
+ A:{rootString:1,offset:[null,0,2,2,2,0],fingers:[0,0,1,2,3,0],name:'Lá',barre:'Ao transpor, faça pestana da 5ª à 1ª corda; os outros três dedos completam o formato.'},
+ D:{rootString:2,offset:[null,null,0,2,3,2],fingers:[0,0,0,1,3,2],name:'Ré',barre:'Forma curta, sem pestana completa: quatro cordas mais agudas.'},
+ C:{rootString:1,offset:[null,0,-1,-3,-2,-3],fingers:[0,3,2,0,1,0],name:'Dó',barre:'Forma móvel: o indicador faz pestana nas cordas agudas; os outros dedos completam o formato.'},
+ G:{rootString:0,offset:[0,-1,-3,-3,-3,0],fingers:[3,1,2,1,1,4],name:'Sol',barre:'Forma móvel: a pestana cobre as cordas centrais; os dedos restantes completam o formato.'}
 };
 const rootSel=document.getElementById('root'),shapeSel=document.getElementById('shape');
 notes.forEach((n,i)=>{let o=document.createElement('option');o.value=i;o.textContent=enh[n]||n;rootSel.append(o)});
@@ -100,16 +100,53 @@ function render(){
  for(let fret=start;fret<=end;fret++){
   const y=y0+(fret-start)*fh;
   el('line',{x1:x0,y1:y,x2:x1,y2:y,stroke:(fret===0?'#d5a85c':'#536273'),'stroke-width':fret===0?6:2});
-  if(fret<end)el('text',{x:65,y:y+fh/2+5,fill:'#a8b5c4','font-size':13,'text-anchor':'middle'},String(fret+1));
+  if(fret<end)el('text',{x:65,y:y+fh/2+5,fill:'#f2c879','font-size':16,'font-weight':600,'text-anchor':'middle'},String(fret+1));
  }
  if(start>0)el('text',{x:65,y:y0-10,fill:'#f2c879','font-size':12,'text-anchor':'middle'},`casa ${start+1}`);
  else el('text',{x:x0,y:y0-65,fill:'#f2c879','font-size':12},'PESTANA');
+ // Ao transpor uma forma, as cordas que eram soltas passam a ser cobertas
+ // por uma pestana. A pestana é desenhada uma vez, não como seis dedos.
+ const barreOffset=Math.min(...f.offset.filter(v=>v!==null));
+ const barreFret=rootFret+barreOffset;
+ const barreStrings=f.offset.map((v,i)=>v===barreOffset?i:null).filter(v=>v!==null);
+ const hasBarre=rootFret>0 && barreFret>0 && barreStrings.length>1;
+ const barreStart=barreStrings.length?Math.min(...barreStrings):0;
+ const barreEnd=barreStrings.length?Math.max(...barreStrings):0;
+ if(hasBarre){
+  const by=y0+(barreFret-start-.5)*fh;
+  const bx1=x0+barreStart*dx, bx2=x0+barreEnd*dx;
+  el('line',{x1:bx1,y1:by,x2:bx2,y2:by,stroke:'#8bd3c7','stroke-width':13,'stroke-linecap':'round'});
+  const mid=(bx1+bx2)/2;
+  el('circle',{cx:mid,cy:by,r:12.3,fill:'#8bd3c7',stroke:'#10202a','stroke-width':1.5});
+  el('text',{x:mid,y:by+4,fill:'#10202a','font-size':11,'font-weight':800,'text-anchor':'middle'},'1');
+ }
  for(let s=0;s<6;s++){
   const fret=frets[s],x=x0+s*dx;
   if(fret===null){el('text',{x,y:y0-7,fill:'#f2c879','font-size':22,'font-weight':700,'text-anchor':'middle'},'×');continue}
   if(fret===0){el('circle',{cx:x,cy:y0-10,r:9,fill:'none',stroke:'#8bd3c7','stroke-width':2});continue}
-  const cy=y0+(fret-start-.5)*fh, finger=f.fingers[s]||1;
+  if(hasBarre && f.offset[s]===barreOffset)continue;
+  const cy=y0+(fret-start-.5)*fh;
+  let finger=f.fingers[s]||1;
+  if(rootFret>0){
+   if(key==='E'){
+    finger=({1:2,2:3,3:4})[finger]||finger;
+   } else if(key==='A'){
+    finger=({1:2,2:3,3:4})[finger]||finger;
+   } else if(key==='D'){
+    finger=({0:1,1:2,2:3,3:4})[f.fingers[s]]||finger;
+   } else if(key==='C'){
+    finger=({1:2,2:3,3:4})[f.fingers[s]]||finger;
+    if(s===1)finger=4;
+    if(s===2)finger=3;
+    if(s===4)finger=2;
+   } else if(key==='G'){
+    if(s===0)finger=3;
+    if(s===1)finger=2;
+    if(s===5)finger=4;
+   }
+  }
   el('circle',{cx:x,cy,r:12.3,fill:'#8bd3c7',stroke:'#10202a','stroke-width':1.5});
+  el('text',{x,y:cy+4,fill:'#10202a','font-size':11,'font-weight':800,'text-anchor':'middle'},String(finger));
   el('text',{x:x+10,y:cy-10,fill:'#f2c879','font-size':10},noteAt(tuning[s],fret));
  }
  // Marca R na posição da fundamental.
