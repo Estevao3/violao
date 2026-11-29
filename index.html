@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Violão — Formas CAGED</title>
+<style>
+:root{--bg:#10151d;--panel:#19222e;--panel2:#202c3a;--text:#eef3f8;--muted:#a8b5c4;--accent:#8bd3c7;--gold:#f2c879;--line:#536273}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#10151d,#182432);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1050px;margin:0 auto;padding:28px 18px 48px}header{margin-bottom:22px}h1{font-size:clamp(1.7rem,4vw,2.5rem);margin:0 0 5px}header p{color:var(--muted);margin:0}
+.card{background:var(--panel);border:1px solid #2b3948;border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 12px 35px #0003}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+label{display:block;color:var(--muted);font-size:.88rem;margin-bottom:6px}
+select{width:100%;background:var(--panel2);color:var(--text);border:1px solid #425365;border-radius:10px;padding:12px;font-size:1rem}
+.result-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.result-head h2{margin:0;font-size:1.55rem}.badge{border:1px solid #4d6b72;color:var(--accent);border-radius:99px;padding:5px 11px;font-size:.83rem}
+.diagram-wrap{overflow-x:auto;padding:8px 0}.diagram{display:block;width:min(33.333%,320px);min-width:230px;margin:0 auto}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin-top:10px}
+.dot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#10202a;font-weight:800;font-size:12px;margin-right:5px}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:16px}
+.info div{background:var(--panel2);padding:12px;border-radius:12px}.info strong{display:block;color:var(--gold);font-size:.85rem;margin-bottom:4px}
+.note{color:var(--muted);font-size:.9rem}.theory{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin-top:16px}
+.string-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.string-list div{background:#121b25;border-radius:9px;padding:8px;text-align:center;font-size:.9rem}
+@media(max-width:520px){main{padding:20px 12px}.card{padding:15px}.string-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Formas de acordes no violão</h1>
+<p>Explore as cinco formas básicas da aula: E, A, D, C e G. Escolha a nota-raiz e veja onde cada dedo pressiona.</p>
+</header>
+<section class="card">
+<div class="controls">
+<div><label for="root">Acorde (nota-raiz)</label><select id="root"></select></div>
+<div><label for="shape">Forma</label><select id="shape">
+<option value="E">E — forma de Mi</option><option value="A">A — forma de Lá</option>
+<option value="D">D — forma de Ré</option><option value="C">C — forma de Dó</option>
+<option value="G">G — forma de Sol</option></select></div>
+</div>
+</section>
+<section class="card">
+<div class="result-head"><h2 id="chordTitle">C — forma E</h2><span class="badge">Acorde maior</span></div>
+<p class="note" id="description"></p>
+<div class="diagram-wrap"><svg id="fretboard" class="diagram" viewBox="0 0 320 430" role="img" aria-label="Diagrama das posições dos dedos no braço do violão"></svg></div>
+<div class="legend"><span><i class="dot">1</i> dedo indicador</span><span><i class="dot">2</i> dedo médio</span><span><i class="dot">3</i> dedo anelar</span><span><i class="dot">4</i> dedo mínimo</span><span>○ corda solta</span><span>× não tocar</span></div>
+<div class="info">
+<div><strong>NOTAS DO ACORDE</strong><span id="tones"></span></div>
+<div><strong>NOTA-RAIZ</strong><span id="rootPosition"></span></div>
+<div><strong>CASA DE REFERÊNCIA</strong><span id="position"></span></div>
+</div>
+<div class="theory"><strong>Como ler:</strong> as cordas aparecem da mais grossa (6ª, Mi grave) à mais fina (1ª, Mi agudo). Os números nos círculos indicam os dedos. A casa indicada no topo é a primeira casa mostrada no desenho.</div>
+</section>
+<section class="card">
+<strong>O que este seletor está mostrando?</strong>
+<p class="note">A forma é o desenho-base do acorde. Ao mudar a nota-raiz, o desenho é deslocado pelo braço. Por exemplo, a forma E pode produzir E, F, F♯, G… sem mudar a relação entre as notas. Em algumas formas móveis, a pestana substitui as cordas que seriam soltas.</p>
+<p class="note">Esta primeira versão trabalha somente com acordes maiores e com as cinco formas CAGED. As formas C e G podem exigir aberturas grandes dos dedos; na prática, muitas vezes são usadas versões parciais.</p>
+</section>
+</main>
+<script>
+const notes=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const enh={'C♯':'C♯ / D♭','D♯':'D♯ / E♭','F♯':'F♯ / G♭','G♯':'G♯ / A♭','A♯':'A♯ / B♭'};
+const tuning=[4,9,2,7,11,4]; // 6ª -> 1ª: E A D G B E
+const forms={
+ E:{rootString:0,offset:[0,2,2,1,0,0],fingers:[0,2,3,1,0,0],name:'Mi',barre:'Pestana com o indicador na casa da nota-raiz, atravessando as seis cordas.'},
+ A:{rootString:1,offset:[null,0,2,2,2,0],fingers:[0,1,3,3,3,1],name:'Lá',barre:'Pestana com o indicador na casa da nota-raiz; os dedos 3 fazem a pequena pestana na casa +2.'},
+ D:{rootString:2,offset:[null,null,0,2,3,2],fingers:[0,0,1,2,4,3],name:'Ré',barre:'Forma curta, sem pestana completa: quatro cordas mais agudas.'},
+ C:{rootString:1,offset:[null,0,-1,-3,-2,-3],fingers:[0,4,3,1,2,1],name:'Dó',barre:'Forma móvel difícil: o indicador pode precisar alcançar as posições repetidas na casa mais baixa.'},
+ G:{rootString:0,offset:[0,-1,-3,-3,-3,0],fingers:[3,1,2,1,1,4],name:'Sol',barre:'Forma móvel ampla; os dedos podem precisar de ajustes. Use o desenho como mapa das notas.'}
+};
+const rootSel=document.getElementById('root'),shapeSel=document.getElementById('shape');
+notes.forEach((n,i)=>{let o=document.createElement('option');o.value=i;o.textContent=enh[n]||n;rootSel.append(o)});
+rootSel.value=0;
+function noteAt(open,fret){return notes[(open+fret)%12]}
+function render(){
+ const root=+rootSel.value, key=shapeSel.value, f=forms[key], rootFret=(root-tuning[f.rootString]+12)%12;
+ const frets=f.offset.map(v=>v===null?null:rootFret+v);
+ const active=frets.filter(v=>v!==null), min=Math.max(0,Math.min(...active.filter(v=>v>0))-1);
+ const max=Math.max(...active), start=frets.includes(0)?0:Math.max(0,min-1), end=Math.max(start+5,max);
+ const title=`${notes[root]} maior — forma ${key}`;
+ document.getElementById('chordTitle').textContent=title;
+ document.getElementById('description').textContent=`Forma de ${f.name}. ${f.barre}`;
+ document.getElementById('tones').textContent=`${notes[root]}, ${notes[(root+4)%12]} e ${notes[(root+7)%12]} (fundamental, terça maior e quinta justa).`;
+ const rootStringName=['6ª Mi','5ª Lá','4ª Ré'][f.rootString];
+ document.getElementById('rootPosition').textContent=`${notes[root]} na ${rootStringName}, casa ${rootFret===0?'solta':rootFret}.`;
+ document.getElementById('position').textContent=start===0?'Inclui cordas soltas':`Casas ${start+1} a ${end}`;
+ const svg=document.getElementById('fretboard');svg.innerHTML='';
+ const NS='http://www.w3.org/2000/svg', x0=62,dx=38,y0=92,fh=58,x1=x0+5*dx,y1=y0+(end-start)*fh;
+ function el(tag,attrs,text){let e=document.createElementNS(NS,tag);Object.entries(attrs||{}).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;svg.append(e);return e}
+ // As cordas ficam na vertical: 6ª (grave) à esquerda e 1ª (aguda) à direita.
+ const stringNames=['E','A','D','G','B','e'];
+ for(let s=0;s<6;s++){
+  const x=x0+s*dx;
+  el('line',{x1:x,y1:y0-3,x2:x,y2:y1,stroke:'#b7c4d0','stroke-width':s===0?3:1.7});
+  el('text',{x,y:y0-42,fill:'#eef3f8','font-size':15,'text-anchor':'middle'},`${6-s}ª`);
+  el('text',{x,y:y0-23,fill:'#a8b5c4','font-size':13,'text-anchor':'middle'},stringNames[s]);
+ }
+ // Trastes na horizontal; a linha superior grossa representa a pestana quando o desenho começa na posição aberta.
+ for(let fret=start;fret<=end;fret++){
+  const y=y0+(fret-start)*fh;
+  el('line',{x1:x0,y1:y,x2:x1,y2:y,stroke:(fret===0?'#d5a85c':'#536273'),'stroke-width':fret===0?6:2});
+  if(fret<end)el('text',{x:65,y:y+fh/2+5,fill:'#a8b5c4','font-size':13,'text-anchor':'middle'},String(fret+1));
+ }
+ if(start>0)el('text',{x:65,y:y0-10,fill:'#f2c879','font-size':12,'text-anchor':'middle'},`casa ${start+1}`);
+ else el('text',{x:x0,y:y0-65,fill:'#f2c879','font-size':12},'PESTANA');
+ for(let s=0;s<6;s++){
+  const fret=frets[s],x=x0+s*dx;
+  if(fret===null){el('text',{x,y:y0-7,fill:'#f2c879','font-size':22,'font-weight':700,'text-anchor':'middle'},'×');continue}
+  if(fret===0){el('circle',{cx:x,cy:y0-10,r:9,fill:'none',stroke:'#8bd3c7','stroke-width':2});continue}
+  const cy=y0+(fret-start-.5)*fh, finger=f.fingers[s]||1;
+  el('circle',{cx:x,cy,r:12.3,fill:'#8bd3c7',stroke:'#10202a','stroke-width':1.5});
+  el('text',{x:x+10,y:cy-10,fill:'#f2c879','font-size':10},noteAt(tuning[s],fret));
+ }
+ // Marca R na posição da fundamental.
+ const rs=f.rootString,rf=frets[rs],rx=x0+rs*dx;
+ if(rf===0)el('text',{x:rx,y:y0-25,fill:'#f2c879','font-size':11,'font-weight':700,'text-anchor':'middle'},'R');
+ else {
+  const ry=y0+(rf-start-.5)*fh;
+  el('circle',{cx:rx,cy:ry,r:21,fill:'none',stroke:'#f2c879','stroke-width':2});
+  el('text',{x:rx+23,y:ry+4,fill:'#f2c879','font-size':11,'font-weight':700},'R');
+ }
+}
+rootSel.addEventListener('change',render);shapeSel.addEventListener('change',render);render();
+</script>
+</body></html>
