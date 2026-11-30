@@ -35,6 +35,8 @@ select{width:100%;background:var(--panel2);color:var(--text);border:1px solid #4
 <section class="card">
 <div class="controls">
 <div><label for="root">Acorde (nota-raiz)</label><select id="root"></select></div>
+<div><label for="chordType">Tipo</label><select id="chordType">
+<option value="major">Maior</option></select></div>
 <div><label for="shape">Forma</label><select id="shape">
 <option value="E">E — forma de Mi</option><option value="A">A — forma de Lá</option>
 <option value="D">D — forma de Ré</option><option value="C">C — forma de Dó</option>
@@ -42,7 +44,7 @@ select{width:100%;background:var(--panel2);color:var(--text);border:1px solid #4
 </div>
 </section>
 <section class="card">
-<div class="result-head"><h2 id="chordTitle">C — forma E</h2><span class="badge">Acorde maior</span></div>
+<div class="result-head"><h2 id="chordTitle">C — forma E</h2></div>
 <p class="note" id="description"></p>
 <button type="button" id="toggleNotes" class="note-toggle" aria-pressed="false"><span class="eye" aria-hidden="true">◉</span><span id="toggleNotesLabel">Mostrar notas</span></button>
 <div class="diagram-wrap"><svg id="fretboard" class="diagram" viewBox="0 0 320 430" role="img" aria-label="Diagrama das posições dos dedos no braço do violão"></svg></div>
@@ -105,7 +107,7 @@ function render(){
  for(let fret=start;fret<=end;fret++){
   const y=y0+(fret-start)*fh;
   el('line',{x1:x0,y1:y,x2:x1,y2:y,stroke:(fret===0?'#d5a85c':'#536273'),'stroke-width':fret===0?6:2});
-  if(fret<end)el('text',{x:65,y:y+fh/2+5,fill:'#f2c879','font-size':16,'font-weight':600,'text-anchor':'middle'},String(fret+1));
+  if(fret<end)el('text',{x:x0-18,y:y+fh/2+5,fill:'#f2c879','font-size':16,'font-weight':600,'text-anchor':'end'},String(fret+1));
  }
  // Nome de cada nota em cada casa, em todas as seis cordas.
  if(showAllNotes){
