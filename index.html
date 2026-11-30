@@ -12,10 +12,10 @@ main{max-width:1050px;margin:0 auto;padding:28px 18px 48px}header{margin-bottom:
 .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
 label{display:block;color:var(--muted);font-size:.88rem;margin-bottom:6px}
 select{width:100%;background:var(--panel2);color:var(--text);border:1px solid #425365;border-radius:10px;padding:12px;font-size:1rem}
-.result-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.result-top{display:flex;align-items:center;justify-content:space-between;gap:18px}.result-copy{min-width:0;flex:1}.result-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .result-head h2{margin:0;font-size:1.55rem}.badge{border:1px solid #4d6b72;color:var(--accent);border-radius:99px;padding:5px 11px;font-size:.83rem}
 .diagram-wrap{overflow-x:auto;padding:8px 0}.diagram{display:block;width:min(33.333%,320px);min-width:230px;margin:0 auto}
-.note-toggle{display:flex;align-items:center;gap:8px;margin:10px auto 0;padding:8px 13px;border:1px solid #536273;border-radius:10px;background:#202c3a;color:var(--text);font:inherit;font-size:.9rem;cursor:pointer}.note-toggle:hover{border-color:var(--accent)}.note-toggle .eye{font-size:1.1rem;color:var(--accent)}
+.note-toggle{display:flex;flex-shrink:0;align-items:center;gap:8px;margin:0 0 0 auto;padding:8px 13px;border:1px solid #536273;border-radius:10px;background:#202c3a;color:var(--text);font:inherit;font-size:.9rem;cursor:pointer}.note-toggle:hover{border-color:var(--accent)}.note-toggle .eye{font-size:1.1rem;color:var(--accent)}
 .legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin-top:10px}
 .dot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#10202a;font-weight:800;font-size:12px;margin-right:5px}
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:16px}
@@ -23,7 +23,7 @@ select{width:100%;background:var(--panel2);color:var(--text);border:1px solid #4
 .note{color:var(--muted);font-size:.9rem}.theory{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin-top:16px}
 .string-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .string-list div{background:#121b25;border-radius:9px;padding:8px;text-align:center;font-size:.9rem}
-@media(max-width:520px){main{padding:20px 12px}.card{padding:15px}.string-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){main{padding:20px 12px}.card{padding:15px}.string-list{grid-template-columns:repeat(2,minmax(0,1fr))}.result-top{align-items:flex-start;gap:10px}.note-toggle{padding:7px 9px;font-size:.82rem}}
 </style>
 </head>
 <body>
@@ -44,10 +44,14 @@ select{width:100%;background:var(--panel2);color:var(--text);border:1px solid #4
 </div>
 </section>
 <section class="card">
-<div class="result-head"><h2 id="chordTitle">C — forma E</h2></div>
-<p class="note" id="description"></p>
-<button type="button" id="toggleNotes" class="note-toggle" aria-pressed="false"><span class="eye" aria-hidden="true">◉</span><span id="toggleNotesLabel">Mostrar notas</span></button>
-<div class="diagram-wrap"><svg id="fretboard" class="diagram" viewBox="0 0 320 430" role="img" aria-label="Diagrama das posições dos dedos no braço do violão"></svg></div>
+<div class="result-top">
+ <div class="result-copy">
+  <div class="result-head"><h2 id="chordTitle">C — forma E</h2></div>
+  <p class="note" id="description"></p>
+ </div>
+ <button type="button" id="toggleNotes" class="note-toggle" aria-pressed="false"><span class="eye" aria-hidden="true">◉</span><span id="toggleNotesLabel">Mostrar notas</span></button>
+</div>
+<div class="diagram-wrap"><svg id="fretboard" class="diagram" viewBox="0 0 320 480" role="img" aria-label="Diagrama das posições dos dedos no braço do violão"></svg></div>
 <div class="legend"><span><i class="dot">1</i> dedo indicador</span><span><i class="dot">2</i> dedo médio</span><span><i class="dot">3</i> dedo anelar</span><span><i class="dot">4</i> dedo mínimo</span><span>○ corda solta</span><span>× não tocar</span></div>
 <div class="info">
 <div><strong>NOTAS DO ACORDE</strong><span id="tones"></span></div>
@@ -93,7 +97,7 @@ function render(){
  document.getElementById('rootPosition').textContent=`${notes[root]} na ${rootStringName}, casa ${rootFret===0?'solta':rootFret}.`;
  document.getElementById('position').textContent=start===0?'Inclui cordas soltas':`Casas ${start+1} a ${end}`;
  const svg=document.getElementById('fretboard');svg.innerHTML='';
- const NS='http://www.w3.org/2000/svg', x0=62,dx=48,y0=92,fh=78,x1=x0+5*dx,y1=y0+(end-start)*fh;
+ const NS='http://www.w3.org/2000/svg', x0=62,dx=48,y0=92,fh=88,x1=x0+5*dx,y1=y0+(end-start)*fh;
  function el(tag,attrs,text){let e=document.createElementNS(NS,tag);Object.entries(attrs||{}).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;svg.append(e);return e}
  // As cordas ficam na vertical: 6ª (grave) à esquerda e 1ª (aguda) à direita.
  const stringNames=['E','A','D','G','B','e'];
