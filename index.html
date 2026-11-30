@@ -84,7 +84,7 @@ function render(){
  const isBaseShape=root===baseRoots[key];
  const frets=f.offset.map(v=>v===null?null:rootFret+v);
  const active=frets.filter(v=>v!==null), min=Math.max(0,Math.min(...active.filter(v=>v>0))-1);
- const max=Math.max(...active), start=frets.includes(0)?0:Math.max(0,min-1), end=Math.max(start+5,max);
+ const max=Math.max(...active), start=frets.includes(0)?0:Math.max(0,min-1), end=Math.max(start+4,max);
  const title=`${notes[root]} maior — forma ${key}`;
  document.getElementById('chordTitle').textContent=title;
  document.getElementById('description').textContent=`Forma de ${f.name}. ${f.barre}`;
@@ -93,7 +93,7 @@ function render(){
  document.getElementById('rootPosition').textContent=`${notes[root]} na ${rootStringName}, casa ${rootFret===0?'solta':rootFret}.`;
  document.getElementById('position').textContent=start===0?'Inclui cordas soltas':`Casas ${start+1} a ${end}`;
  const svg=document.getElementById('fretboard');svg.innerHTML='';
- const NS='http://www.w3.org/2000/svg', x0=62,dx=38,y0=92,fh=58,x1=x0+5*dx,y1=y0+(end-start)*fh;
+ const NS='http://www.w3.org/2000/svg', x0=62,dx=48,y0=92,fh=78,x1=x0+5*dx,y1=y0+(end-start)*fh;
  function el(tag,attrs,text){let e=document.createElementNS(NS,tag);Object.entries(attrs||{}).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;svg.append(e);return e}
  // As cordas ficam na vertical: 6ª (grave) à esquerda e 1ª (aguda) à direita.
  const stringNames=['E','A','D','G','B','e'];
