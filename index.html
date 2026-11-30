@@ -119,8 +119,8 @@ function render(){
    for(let fret=start+1;fret<=end;fret++){
     const x=x0+s*dx, y=y0+(fret-start-.5)*fh;
     // Fundo circular verde discreto para destacar cada nota sem competir com os marcadores do acorde.
-    el('circle',{cx:x,cy:y,r:9,fill:'#f2c879',stroke:'#8f6b2e','stroke-width':0.8,opacity:0.98,'pointer-events':'none'});
-    el('text',{x,y:y+4,fill:'#3b2b13','font-size':13,'font-weight':800,'text-anchor':'middle','pointer-events':'none'},noteAt(tuning[s],fret));
+    el('circle',{cx:x,cy:y,r:12,fill:'#f2c879',stroke:'#8f6b2e','stroke-width':0.8,opacity:0.98,'pointer-events':'none'});
+    el('text',{x,y:y+4,fill:'#3b2b13','font-size':17,'font-weight':800,'text-anchor':'middle','pointer-events':'none'},noteAt(tuning[s],fret));
    }
   }
  }
@@ -139,13 +139,13 @@ function render(){
   const bx1=x0+barreStart*dx, bx2=x0+barreEnd*dx;
   el('line',{x1:bx1,y1:by,x2:bx2,y2:by,stroke:'#8bd3c7','stroke-width':13,'stroke-linecap':'round'});
   const mid=(bx1+bx2)/2;
-  el('circle',{cx:mid,cy:by,r:12.3,fill:'#8bd3c7',stroke:'#10202a','stroke-width':1.5});
-  el('text',{x:mid,y:by+4,fill:'#10202a','font-size':11,'font-weight':800,'text-anchor':'middle'},'1');
+  el('circle',{cx:mid,cy:by,r:16.4,fill:'#8bd3c7',stroke:'#10202a','stroke-width':1.5});
+  el('text',{x:mid,y:by+4,fill:'#10202a','font-size':14.7,'font-weight':800,'text-anchor':'middle'},'1');
  }
  for(let s=0;s<6;s++){
   const fret=frets[s],x=x0+s*dx;
   if(fret===null){el('text',{x,y:y0-7,fill:'#f2c879','font-size':22,'font-weight':700,'text-anchor':'middle'},'×');continue}
-  if(fret===0){el('circle',{cx:x,cy:y0-10,r:9,fill:'none',stroke:'#8bd3c7','stroke-width':2});continue}
+  if(fret===0){el('circle',{cx:x,cy:y0-10,r:12,fill:'none',stroke:'#8bd3c7','stroke-width':2});continue}
   if(hasBarre && f.offset[s]===barreOffset)continue;
   const cy=y0+(fret-start-.5)*fh;
   let finger=f.fingers[s]||1;
@@ -167,8 +167,8 @@ function render(){
     if(s===5)finger=4;
    }
   }
-  el('circle',{cx:x,cy,r:12.3,fill:'#8bd3c7',stroke:'#10202a','stroke-width':1.5});
-  el('text',{x,y:cy+4,fill:'#10202a','font-size':11,'font-weight':800,'text-anchor':'middle'},String(finger));
+  el('circle',{cx:x,cy,r:16.4,fill:'#8bd3c7',stroke:'#10202a','stroke-width':1.5});
+  el('text',{x,y:cy+4,fill:'#10202a','font-size':14.7,'font-weight':800,'text-anchor':'middle'},String(finger));
   if(showAllNotes)el('text',{x:x+10,y:cy-10,fill:'#f2c879','font-size':10},noteAt(tuning[s],fret));
  }
  // Marca R na posição da fundamental.
