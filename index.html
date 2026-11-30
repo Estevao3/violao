@@ -15,6 +15,7 @@ select{width:100%;background:var(--panel2);color:var(--text);border:1px solid #4
 .result-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .result-head h2{margin:0;font-size:1.55rem}.badge{border:1px solid #4d6b72;color:var(--accent);border-radius:99px;padding:5px 11px;font-size:.83rem}
 .diagram-wrap{overflow-x:auto;padding:8px 0}.diagram{display:block;width:min(33.333%,320px);min-width:230px;margin:0 auto}
+.note-toggle{display:flex;align-items:center;gap:8px;margin:10px auto 0;padding:8px 13px;border:1px solid #536273;border-radius:10px;background:#202c3a;color:var(--text);font:inherit;font-size:.9rem;cursor:pointer}.note-toggle:hover{border-color:var(--accent)}.note-toggle .eye{font-size:1.1rem;color:var(--accent)}
 .legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin-top:10px}
 .dot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#10202a;font-weight:800;font-size:12px;margin-right:5px}
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:16px}
@@ -43,6 +44,7 @@ select{width:100%;background:var(--panel2);color:var(--text);border:1px solid #4
 <section class="card">
 <div class="result-head"><h2 id="chordTitle">C — forma E</h2><span class="badge">Acorde maior</span></div>
 <p class="note" id="description"></p>
+<button type="button" id="toggleNotes" class="note-toggle" aria-pressed="false"><span class="eye" aria-hidden="true">◉</span><span id="toggleNotesLabel">Mostrar notas</span></button>
 <div class="diagram-wrap"><svg id="fretboard" class="diagram" viewBox="0 0 320 430" role="img" aria-label="Diagrama das posições dos dedos no braço do violão"></svg></div>
 <div class="legend"><span><i class="dot">1</i> dedo indicador</span><span><i class="dot">2</i> dedo médio</span><span><i class="dot">3</i> dedo anelar</span><span><i class="dot">4</i> dedo mínimo</span><span>○ corda solta</span><span>× não tocar</span></div>
 <div class="info">
@@ -73,6 +75,7 @@ const rootSel=document.getElementById('root'),shapeSel=document.getElementById('
 notes.forEach((n,i)=>{let o=document.createElement('option');o.value=i;o.textContent=enh[n]||n;rootSel.append(o)});
 rootSel.value=0;
 function noteAt(open,fret){return notes[(open+fret)%12]}
+let showAllNotes=false;
 function render(){
  const root=+rootSel.value, key=shapeSel.value, f=forms[key], rootFret=(root-tuning[f.rootString]+12)%12;
  const baseRoots={E:4,A:9,D:2,C:0,G:7};
@@ -103,6 +106,17 @@ function render(){
   const y=y0+(fret-start)*fh;
   el('line',{x1:x0,y1:y,x2:x1,y2:y,stroke:(fret===0?'#d5a85c':'#536273'),'stroke-width':fret===0?6:2});
   if(fret<end)el('text',{x:65,y:y+fh/2+5,fill:'#f2c879','font-size':16,'font-weight':600,'text-anchor':'middle'},String(fret+1));
+ }
+ // Nome de cada nota em cada casa, em todas as seis cordas.
+ if(showAllNotes){
+  for(let s=0;s<6;s++){
+   for(let fret=start+1;fret<=end;fret++){
+    const x=x0+s*dx, y=y0+(fret-start-.5)*fh;
+    // Fundo circular verde discreto para destacar cada nota sem competir com os marcadores do acorde.
+    el('circle',{cx:x,cy:y,r:9,fill:'#f2c879',stroke:'#8f6b2e','stroke-width':0.8,opacity:0.98,'pointer-events':'none'});
+    el('text',{x,y:y+4,fill:'#3b2b13','font-size':13,'font-weight':800,'text-anchor':'middle','pointer-events':'none'},noteAt(tuning[s],fret));
+   }
+  }
  }
  if(start>0)el('text',{x:65,y:y0-10,fill:'#f2c879','font-size':12,'text-anchor':'middle'},`casa ${start+1}`);
  else el('text',{x:x0,y:y0-65,fill:'#f2c879','font-size':12},'PESTANA');
@@ -149,7 +163,7 @@ function render(){
   }
   el('circle',{cx:x,cy,r:12.3,fill:'#8bd3c7',stroke:'#10202a','stroke-width':1.5});
   el('text',{x,y:cy+4,fill:'#10202a','font-size':11,'font-weight':800,'text-anchor':'middle'},String(finger));
-  el('text',{x:x+10,y:cy-10,fill:'#f2c879','font-size':10},noteAt(tuning[s],fret));
+  if(showAllNotes)el('text',{x:x+10,y:cy-10,fill:'#f2c879','font-size':10},noteAt(tuning[s],fret));
  }
  // Marca R na posição da fundamental.
  const rs=f.rootString,rf=frets[rs],rx=x0+rs*dx;
@@ -160,6 +174,14 @@ function render(){
   el('text',{x:rx+23,y:ry+4,fill:'#f2c879','font-size':11,'font-weight':700},'R');
  }
 }
+const toggleNotesBtn=document.getElementById('toggleNotes');
+toggleNotesBtn.addEventListener('click',()=>{
+ showAllNotes=!showAllNotes;
+ toggleNotesBtn.setAttribute('aria-pressed',String(showAllNotes));
+ document.getElementById('toggleNotesLabel').textContent=showAllNotes?'Ocultar notas':'Mostrar notas';
+ toggleNotesBtn.querySelector('.eye').textContent=showAllNotes?'◉':'◎';
+ render();
+});
 rootSel.addEventListener('change',render);shapeSel.addEventListener('change',render);render();
 </script>
 </body></html>
