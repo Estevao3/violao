@@ -82,7 +82,7 @@ const forms={
 };
 const rootSel=document.getElementById('root'),shapeSel=document.getElementById('shape');
 const noteNames=['Dó','Ré♭','Ré','Mi♭','Mi','Fá','Sol♭','Sol','Lá♭','Lá','Si♭','Si'];
-const noteLabels=['C — Dó','C♯ / D♭ — Dó','D — Ré','D♯ / E♭ — Ré','E — Mi','F — Fá','F♯ / G♭ — Fá','G — Sol','G♯ / A♭ — Sol','A — Lá','A♯ / B♭ — Lá','B — Si'];
+const noteLabels=['C — Dó','C♯ / D♭ — Dó sustenido / Ré bemol','D — Ré','D♯ / E♭ — Ré sustenido / Mi bemol','E — Mi','F — Fá','F♯ / G♭ — Fá sustenido / Sol bemol','G — Sol','G♯ / A♭ — Sol sustenido / Lá bemol','A — Lá','A♯ / B♭ — Lá sustenido / Si bemol','B — Si'];
 notes.forEach((n,i)=>{let o=document.createElement('option');o.value=i;o.textContent=noteLabels[i];rootSel.append(o)});
 rootSel.value=0;
 function noteAt(open,fret){return notes[(open+fret)%12]}
