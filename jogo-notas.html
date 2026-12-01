@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Violão — Jogo das notas</title>
+<style>
+:root{--bg:#10151d;--panel:#19222e;--panel2:#202c3a;--text:#eef3f8;--muted:#a8b5c4;--accent:#8bd3c7;--gold:#f2c879;--line:#536273;--wrong:#e58c8c}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#10151d,#182432);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:28px 18px 48px}
+header{margin-bottom:20px}h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:0 0 5px}header p{color:var(--muted);margin:0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.link,.control{display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;border:1px solid #536273;border-radius:10px;background:#202c3a;color:var(--text);text-decoration:none;font:inherit;cursor:pointer}
+.link:hover,.control:hover{border-color:var(--accent)}
+.card{background:var(--panel);border:1px solid #2b3948;border-radius:18px;padding:20px;margin:15px 0;box-shadow:0 12px 35px #0003}
+.game-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.target-label{color:var(--muted);font-size:.9rem}
+.target-note{display:inline-grid;place-items:center;min-width:76px;height:76px;padding:8px 14px;border-radius:18px;background:var(--accent);color:#10202a;font-size:2.5rem;font-weight:850;line-height:1}
+.instruction{color:var(--muted);margin:10px 0 0}.instruction strong{color:var(--gold)}
+.progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.counter{font-size:1.05rem;color:var(--text)}.counter strong{color:var(--gold);font-size:1.25rem}
+.progress-track{height:9px;flex:1;min-width:120px;background:#101923;border-radius:99px;overflow:hidden;border:1px solid #344454}
+.progress-fill{height:100%;width:0;background:var(--accent);transition:width .18s ease}
+.status{min-height:24px;color:var(--muted);font-size:.9rem;margin-top:8px}.status.good{color:var(--accent)}.status.bad{color:var(--wrong)}
+.board-wrap{padding:8px 0 0}
+.board{display:block;width:min(100%,590px);height:auto;margin:0 auto;touch-action:manipulation}
+.hit{cursor:pointer;outline:none}
+.hit .hit-circle{fill:transparent;stroke:transparent;stroke-width:2.5}
+.hit:focus-visible .hit-circle{fill:#8bd3c722;stroke:#8bd3c7}
+.hit.selected .hit-circle{fill:#8bd3c7;stroke:#8bd3c7}
+.hit.wrong .hit-circle{fill:#d95f68;stroke:#f2a0a5}\n.hit.wrong .wrong-label{fill:#fff;font-size:18px;font-weight:900;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.hit.selected .selection-mark{fill:#10202a}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin-top:12px}
+.keydot{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--accent);vertical-align:-2px;margin-right:5px}
+.note{color:var(--muted);font-size:.9rem}
+@media(max-width:620px){main{padding:20px 12px 36px}.card{padding:15px}.target-note{min-width:64px;height:64px;font-size:2.1rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Jogo das notas no braço</h1>
+<p>Encontre todas as ocorrências da nota indicada nas seis cordas.</p>
+<div class="actions"><a class="link" href="index.html">← Voltar ao explorador de acordes</a><a class="link" href="formas-base.html">Ver cinco formas-base ↗</a></div>
+</header>
+
+<section class="card">
+ <div class="game-head">
+  <div><div class="target-label">NOTA DA RODADA</div><div class="instruction">Clique em <strong>todas</strong> as posições dessa nota no braço.</div></div>
+  <div class="target-note" id="targetNote" aria-live="polite">F</div>
+ </div>
+ <div class="progress">
+  <div class="counter"><strong id="found">0</strong> de <strong id="total">0</strong> encontradas</div>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+ </div>
+ <div class="status" id="status" aria-live="polite">Encontre todas as notas F.</div>
+</section>
+
+<section class="card">
+ <div class="board-wrap"><svg id="board" class="board" viewBox="0 0 560 620" role="group" aria-label="Diagrama do braço do violão com seis cordas e quatro casas"></svg></div>
+ <div class="legend"><span><i class="keydot"></i>Posição selecionada</span><span>As cordas soltas são os círculos acima da pestana. Clique nos círculos das posições.</span></div>
+</section>
+
+<section class="card">
+ <p class="note">Afinação padrão: E–A–D–G–B–E. O jogo considera as cordas soltas e as quatro primeiras casas.</p>
+ <button class="control" type="button" id="restart">Sortear outra nota</button>
+</section>
+</main>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+const noteNames=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const tuning=[4,9,2,7,11,4]; // 6ª -> 1ª: E A D G B E
+const maxFret=4;
+const board=document.getElementById('board');
+const targetEl=document.getElementById('targetNote');
+const foundEl=document.getElementById('found');
+const totalEl=document.getElementById('total');
+const fillEl=document.getElementById('progressFill');
+const statusEl=document.getElementById('status');
+let targetIndex=5,locations=[],selected=new Set(),locked=false,roundTimer=null,wrongSelection=null;
+
+function svgEl(tag,attrs,text){
+ const el=document.createElementNS(NS,tag);
+ Object.entries(attrs||{}).forEach(([k,v])=>el.setAttribute(k,v));
+ if(text!==undefined)el.textContent=text;
+ board.append(el);return el;
+}
+function getLocations(noteIndex){
+ const found=[];
+ for(let s=0;s<6;s++)for(let fret=0;fret<=maxFret;fret++)if((tuning[s]+fret)%12===noteIndex)found.push({s,fret});
+ return found;
+}
+function drawBoard(){
+ board.innerHTML='';
+ const x0=105,dx=70,y0=130,dy=110,x1=x0+5*dx,y1=y0+4*dy;
+
+
+ // Cordas e identificação, como no diagrama das formas-base.
+ for(let s=0;s<6;s++){
+  const x=x0+s*dx;
+  svgEl('text',{x,y:48,fill:'#eef3f8','font-size':20,'text-anchor':'middle'},`${6-s}ª`);
+  svgEl('line',{x1:x,y1:y0-3,x2:x,y2:y1,stroke:'#b7c4d0','stroke-width':s===0?3.2:2});
+ }
+ // Pestana e quatro casas horizontais.
+ for(let fret=0;fret<=maxFret;fret++){
+  const y=y0+fret*dy;
+  svgEl('line',{x1:x0,y1:y,x2:x1,y2:y,stroke:fret===0?'#d5a85c':'#536273','stroke-width':fret===0?6:2.2});
+  if(fret<maxFret)svgEl('text',{x:64,y:y+dy/2+6,fill:'#f2c879','font-size':19,'font-weight':700,'text-anchor':'middle'},String(fret+1));
+ }
+
+
+ // Todas as posições são círculos clicáveis: cordas soltas acima da pestana e notas nas casas.
+ for(let s=0;s<6;s++){
+  for(let fret=0;fret<=maxFret;fret++){
+   const x=x0+s*dx;
+   const y=fret===0?y0-13:y0+(fret-.5)*dy;
+   const g=svgEl('g',{class:'hit',tabindex:'0',role:'button','aria-label':`${6-s}ª corda, ${fret===0?'solta':`casa ${fret}`}`,'data-key':`${s}-${fret}`});
+   const hitArea=document.createElementNS(NS,'rect');
+   hitArea.setAttribute('x',x-31);
+   hitArea.setAttribute('y',fret===0?y0-45:y0+(fret-1)*dy);
+   hitArea.setAttribute('width',62);
+   hitArea.setAttribute('height',fret===0?45:dy);
+   hitArea.setAttribute('fill','transparent');
+   hitArea.setAttribute('pointer-events','all');
+   g.append(hitArea);
+   const circle=document.createElementNS(NS,'circle');
+   circle.setAttribute('class','hit-circle');circle.setAttribute('cx',x);circle.setAttribute('cy',y);circle.setAttribute('r',fret===0?17.3:20);
+   g.append(circle);
+   const mark=document.createElementNS(NS,'circle');
+   mark.setAttribute('class','selection-mark');mark.setAttribute('cx',x);mark.setAttribute('cy',y);mark.setAttribute('r',6);mark.setAttribute('fill','transparent');mark.setAttribute('pointer-events','none');g.append(mark);
+   g.addEventListener('click',()=>choose(s,fret,g));
+   g.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();choose(s,fret,g)}});
+   board.append(g);
+  }
+ }
+}
+function updateProgress(){
+ foundEl.textContent=selected.size;totalEl.textContent=locations.length;
+ fillEl.style.width=`${selected.size/locations.length*100}%`;
+}
+function clearWrongSelection(){
+ if(!wrongSelection)return;
+ wrongSelection.classList.remove('wrong');
+ const label=wrongSelection.querySelector('.wrong-label');
+ if(label)label.remove();
+ wrongSelection=null;
+}
+function choose(s,fret,g){
+ if(locked)return;
+ // A resposta errada fica visível até o próximo clique.
+ // As posições corretas permanecem marcadas durante toda a rodada.
+ clearWrongSelection();
+ const key=`${s}-${fret}`;
+ if(selected.has(key))return;
+ const clickedNote=noteNames[(tuning[s]+fret)%12];
+ if((tuning[s]+fret)%12!==targetIndex){
+  g.classList.add('wrong');
+  const label=document.createElementNS(NS,'text');
+  label.setAttribute('class','wrong-label');
+  label.setAttribute('x',String(105+s*70));
+  label.setAttribute('y',String(fret===0?132-13:132+(fret-.5)*112));
+  label.textContent=clickedNote;
+  g.append(label);
+  wrongSelection=g;
+  statusEl.textContent=`Essa posição é ${clickedNote}, não ${noteNames[targetIndex]}. Tente outra!`;
+  statusEl.className='status bad';
+  return;
+ }
+ selected.add(key);g.classList.add('selected');g.setAttribute('aria-pressed','true');
+ statusEl.textContent='Boa! Essa posição está correta.';statusEl.className='status good';updateProgress();
+ if(selected.size===locations.length){
+  locked=true;statusEl.textContent='Perfeito! Você encontrou todas. Próxima rodada…';
+  if(roundTimer)clearTimeout(roundTimer);roundTimer=setTimeout(startRound,1100);
+ }
+}
+function startRound(){
+ if(roundTimer)clearTimeout(roundTimer);
+ locked=false;selected=new Set();clearWrongSelection();
+ let next=Math.floor(Math.random()*12);while(next===targetIndex)next=Math.floor(Math.random()*12);
+ targetIndex=next;locations=getLocations(targetIndex);targetEl.textContent=noteNames[targetIndex];
+ statusEl.textContent=`Encontre todas as ${locations.length} ocorrências de ${noteNames[targetIndex]}.`;statusEl.className='status';
+ updateProgress();drawBoard();
+}
+document.getElementById('restart').addEventListener('click',startRound);
+drawBoard();startRound();
+</script>
+</body>
+</html>
