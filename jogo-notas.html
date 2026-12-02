@@ -29,7 +29,9 @@ header{margin-bottom:20px}h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:0 0 5px}h
 .hit .hit-circle{fill:transparent;stroke:transparent;stroke-width:2.5}
 .hit:focus-visible .hit-circle{fill:#8bd3c722;stroke:#8bd3c7}
 .hit.selected .hit-circle{fill:#8bd3c7;stroke:#8bd3c7}
-.hit.wrong .hit-circle{fill:#d95f68;stroke:#f2a0a5}\n.hit.wrong .note-label{fill:#fff;font-size:23px;font-weight:900;text-anchor:middle;dominant-baseline:middle;pointer-events:none}\n.hit.selected .note-label{fill:#10202a;font-size:23px;font-weight:900;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.hit.wrong .hit-circle{fill:#d95f68;stroke:#f2a0a5}
+.hit.wrong .note-label{fill:#10202a;font-size:30px;font-weight:900;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.hit.selected .note-label{fill:#10202a;font-size:30px;font-weight:900;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
 .hit.selected .selection-mark{display:none}
 .legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin-top:12px}
 .keydot{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--accent);vertical-align:-2px;margin-right:5px}
@@ -126,7 +128,7 @@ function drawBoard(){
    hitArea.setAttribute('pointer-events','all');
    g.append(hitArea);
    const circle=document.createElementNS(NS,'circle');
-   circle.setAttribute('class','hit-circle');circle.setAttribute('cx',x);circle.setAttribute('cy',y);circle.setAttribute('r',fret===0?17.3:20);
+   circle.setAttribute('class','hit-circle');circle.setAttribute('cx',x);circle.setAttribute('cy',y);circle.setAttribute('r',fret===0?23.07:26.67);
    g.append(circle);
    const mark=document.createElementNS(NS,'circle');
    mark.setAttribute('class','selection-mark');mark.setAttribute('cx',x);mark.setAttribute('cy',y);mark.setAttribute('r',6);mark.setAttribute('fill','transparent');mark.setAttribute('pointer-events','none');g.append(mark);

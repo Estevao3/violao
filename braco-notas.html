@@ -3,45 +3,100 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Violão — Braço com todas as notas</title>
+<title>Violão — Todas as notas no braço</title>
 <style>
-:root{--bg:#f4f0df}
+:root{
+ --bg:#10151d;--panel:#19222e;--text:#eef3f8;--muted:#a8b5c4;
+ --gold:#f2c879;--line:#536273;--string:#b7c4d0;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#171717;font-family:Arial,Helvetica,sans-serif}
-main{width:min(100%,760px);margin:0 auto;padding:22px 16px 32px}
-h1{text-align:center;font-size:clamp(1.35rem,4vw,2rem);margin:0 0 16px;font-weight:800}
-.board-wrap{overflow-x:auto;padding:0 4px}
-svg{display:block;width:66.6667%;min-width:220px;height:auto;margin:0 auto}
-.back{display:inline-block;margin-top:16px;color:#333;text-decoration:none;font-weight:700}
-.back:hover{text-decoration:underline}
-@media(max-width:420px){main{padding:16px 8px 24px}}
+body{margin:0;background:linear-gradient(135deg,#10151d,#182432);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(100%,900px);margin:0 auto;padding:28px 18px 42px}
+h1{font-size:clamp(1.7rem,4vw,2.35rem);margin:0 0 6px;text-align:center}
+.subtitle{text-align:center;color:var(--muted);margin:0 0 22px}
+.card{background:var(--panel);border:1px solid #2b3948;border-radius:18px;padding:20px;box-shadow:0 12px 35px #0003}
+.board-wrap{overflow-x:auto}
+svg{display:block;width:min(100%,700px);height:auto;margin:0 auto}
+.back{display:inline-block;margin-top:17px;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--gold)}
+.legend{display:flex;justify-content:center;gap:12px 20px;flex-wrap:wrap;margin:18px 0 2px;color:var(--muted);font-size:.9rem}
+.legend-item{display:flex;align-items:center;gap:7px}
+.swatch{width:15px;height:15px;border-radius:50%;border:1px solid #ffffff55}
+@media(max-width:520px){main{padding:20px 10px 30px}.card{padding:12px}.subtitle{font-size:.92rem}}
 </style>
 </head>
 <body>
 <main>
-<h1>All Notes to 12th fret</h1>
-<div class="board-wrap"><svg id="board" viewBox="0 0 420 1010" role="img" aria-label="Braço do violão com todas as notas até a décima segunda casa"></svg></div>
-<a class="back" href="index_com_botao_braco.html">← Voltar ao explorador de acordes</a>
+<h1>Todas as notas no braço</h1>
+<p class="subtitle">Afinação padrão · cordas soltas até a 12ª casa</p>
+<section class="card">
+ <div class="board-wrap"><svg id="board" viewBox="0 0 620 1110" role="img" aria-label="Braço do violão com todas as notas até a décima segunda casa"></svg></div>
+ <div class="legend" aria-label="Legenda das cores">
+  <span class="legend-item"><i class="swatch" style="background:#c59be8"></i> Cordas soltas</span>
+  <span class="legend-item"><i class="swatch" style="background:#e6a15c"></i> Casas 1–4</span>
+  <span class="legend-item"><i class="swatch" style="background:#8bd3c7"></i> Casas 5–8</span>
+  <span class="legend-item"><i class="swatch" style="background:#82a9e8"></i> Casas 9–12</span>
+ </div>
+</section>
+<a class="back" href="index.html">← Voltar ao explorador de acordes</a>
 </main>
 <script>
 const svg=document.getElementById('board'),NS='http://www.w3.org/2000/svg';
 const openNotes=[4,9,2,7,11,4]; // 6ª a 1ª: E A D G B E
-const names=['C','C#','D','D#','E','F','F#','G','G#','A','Bb','B'];
-const openLabels=['E','A','D','G','B','E'];
-const colors=['#151515','#151515','#151515','#268b42','#268b42','#172dbb','#172dbb','#101b91','#101b91','#b51218','#b51218','#b51218','#b51218'];
-const x0=76,dx=55,y0=105,dy=68,x1=x0+5*dx,y1=y0+12*dy;
-function el(tag,attrs,text){const n=document.createElementNS(NS,tag);Object.entries(attrs||{}).forEach(([k,v])=>n.setAttribute(k,v));if(text!==undefined)n.textContent=text;svg.append(n);return n}
-for(let s=0;s<6;s++){const x=x0+s*dx;el('circle',{cx:x,cy:43,r:16,fill:'#087b42'});el('text',{x,y:49,fill:'#fff','font-size':17,'font-weight':800,'text-anchor':'middle'},openLabels[s])}
-el('line',{x1:x0-2,y1:y0-6,x2:x1+2,y2:y0-6,stroke:'#171717','stroke-width':12});
-for(let s=0;s<6;s++){const x=x0+s*dx;el('line',{x1:x,y1:y0-7,x2:x,y2:y1+5,stroke:'#888','stroke-width':s===0?4:3})}
-for(let fret=1;fret<=12;fret++){
- const y=y0+(fret-.5)*dy;
- el('line',{x1:x0-2,y1:y0+fret*dy,x2:x1+2,y2:y0+fret*dy,stroke:'#555','stroke-width':2});
- if([3,5,7,9,12].includes(fret))el('text',{x:35,y:y+8,fill:'#171717','font-size':24,'font-weight':700,'text-anchor':'middle'},String(fret));
- for(let s=0;s<6;s++){const x=x0+s*dx,note=names[(openNotes[s]+fret)%12];el('circle',{cx:x,cy:y,r:24,fill:colors[fret],stroke:'#171717','stroke-width':1.2});el('text',{x,y:y+7,fill:'#fff','font-size':22,'font-weight':700,'text-anchor':'middle'},note)}
+const noteNames=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const stringNames=['E','A','D','G','B','e'];
+// Cores agrupadas por região do braço: cordas soltas + três blocos de quatro casas.
+const openColor='#c59be8';
+const fretColors=['#e6a15c','#8bd3c7','#82a9e8'];
+const x0=105,dx=82,y0=150,dy=72,x1=x0+5*dx,y1=y0+12*dy;
+function el(tag,attrs,text){
+ const node=document.createElementNS(NS,tag);
+ Object.entries(attrs||{}).forEach(([k,v])=>node.setAttribute(k,v));
+ if(text!==undefined)node.textContent=text;
+ svg.append(node);return node;
 }
-el('line',{x1:x0-3,y1:y0-7,x2:x0-3,y2:y1+5,stroke:'#333','stroke-width':2});
-el('line',{x1:x1+3,y1:y0-7,x2:x1+3,y2:y1+5,stroke:'#333','stroke-width':2});
-el('rect',{x:x0-4,y:y1+5,width:x1-x0+8,height:10,fill:'#d6cc8e',stroke:'#6d674b','stroke-width':1});
+// Identificação das cordas no topo.
+for(let s=0;s<6;s++){
+ const x=x0+s*dx;
+ el('text',{x,y:55,fill:'#eef3f8','font-size':25,'font-weight':700,'text-anchor':'middle'},`${6-s}ª`);
+ el('text',{x,y:91,fill:'#a8b5c4','font-size':19,'text-anchor':'middle'},stringNames[s]);
+}
+// Pestana, cordas e casas.
+el('line',{x1:x0-2,y1:y0,x2:x1+2,y2:y0,stroke:'#d5a85c','stroke-width':7});
+for(let s=0;s<6;s++){
+ const x=x0+s*dx;
+ el('line',{x1:x,y1:y0-2,x2:x,y2:y1,stroke:'#b7c4d0','stroke-width':s===0?3.5:2.5});
+}
+for(let fret=1;fret<=12;fret++){
+ const y=y0+fret*dy;
+ el('line',{x1:x0,y1:y,x2:x1,y2:y,stroke:'#536273','stroke-width':2.2});
+ const centerY=y0+(fret-.5)*dy;
+ el('text',{x:54,y:centerY+8,fill:'#f2c879','font-size':25,'font-weight':750,'text-anchor':'middle'},String(fret));
+}
+// Marcadores tradicionais de casa, discretos no espaço central do braço.
+for(const fret of [3,5,7,9,12]){
+ const cy=y0+(fret-.5)*dy;
+ const cx=(x0+x1)/2;
+ if(fret===12){
+  el('circle',{cx:cx-19,cy,r:5,fill:'#536273'});
+  el('circle',{cx:cx+19,cy,r:5,fill:'#536273'});
+ }else el('circle',{cx,cy,r:5,fill:'#536273'});
+}
+// Notas: cordas soltas e casas 1 a 12.
+for(let s=0;s<6;s++){
+ const x=x0+s*dx;
+ const openName=noteNames[openNotes[s]];
+ el('circle',{cx:x,cy:y0-48,r:22,fill:openColor,stroke:'#ffffff55','stroke-width':1.5});
+ el('text',{x,y:y0-48,fill:'#10202a','font-size':23,'font-weight':900,'text-anchor':'middle','dominant-baseline':'middle'},openName);
+ for(let fret=1;fret<=12;fret++){
+  const pitch=(openNotes[s]+fret)%12;
+  const name=noteNames[pitch];
+  const cy=y0+(fret-.5)*dy;
+  const color=fretColors[Math.floor((fret-1)/4)];
+  el('circle',{cx:x,cy,r:23,fill:color,stroke:'#ffffff55','stroke-width':1.5});
+  el('text',{x,y:cy,fill:'#10202a','font-size':23,'font-weight':900,'text-anchor':'middle','dominant-baseline':'middle'},name);
+ }
+}
 </script>
-</body></html>
+</body>
+</html>
