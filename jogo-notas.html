@@ -23,7 +23,7 @@ header{margin-bottom:20px}h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:0 0 5px}h
 .progress-track{height:9px;flex:1;min-width:120px;background:#101923;border-radius:99px;overflow:hidden;border:1px solid #344454}
 .progress-fill{height:100%;width:0;background:var(--accent);transition:width .18s ease}
 .status{min-height:24px;color:var(--muted);font-size:.9rem;margin-top:8px}.status.good{color:var(--accent)}.status.bad{color:var(--wrong)}
-.board-wrap{padding:8px 0 0}
+.board-wrap{padding:8px 0 0}.board-tools{display:flex;justify-content:flex-end;margin-bottom:4px}.rotate-button{width:46px;height:46px;border:1px solid #536273;border-radius:50%;background:#202c3a;color:var(--text);display:grid;place-items:center;cursor:pointer}.rotate-button:hover{border-color:var(--accent);color:var(--accent)}.rotate-button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .board{display:block;width:min(100%,590px);height:auto;margin:0 auto;touch-action:manipulation}
 .hit{cursor:pointer;outline:none}
 .hit .hit-circle{fill:transparent;stroke:transparent;stroke-width:2.5}
@@ -60,7 +60,7 @@ header{margin-bottom:20px}h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:0 0 5px}h
 </section>
 
 <section class="card">
- <div class="board-wrap"><svg id="board" class="board" viewBox="0 0 560 620" role="group" aria-label="Diagrama do braço do violão com seis cordas e quatro casas"></svg></div>
+ <div class="board-tools"><button class="rotate-button" type="button" id="rotateBoard" aria-label="Girar braço para horizontal" title="Girar braço"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.4-3"/></svg></button></div><div class="board-wrap"><svg id="board" class="board" viewBox="0 0 560 620" role="group" aria-label="Diagrama do braço do violão com seis cordas e quatro casas"></svg></div>
  <div class="legend"><span><i class="keydot"></i>Posição selecionada</span><span>As cordas soltas são os círculos acima da pestana. Clique nos círculos das posições.</span></div>
 </section>
 
@@ -94,49 +94,88 @@ function getLocations(noteIndex){
  for(let s=0;s<6;s++)for(let fret=0;fret<=maxFret;fret++)if((tuning[s]+fret)%12===noteIndex)found.push({s,fret});
  return found;
 }
+let horizontal=false;
+
 function drawBoard(){
- board.innerHTML='';
- const x0=105,dx=70,y0=130,dy=110,x1=x0+5*dx,y1=y0+4*dy;
-
-
- // Cordas e identificação, como no diagrama das formas-base.
- for(let s=0;s<6;s++){
-  const x=x0+s*dx;
-  svgEl('text',{x,y:48,fill:'#eef3f8','font-size':27,'font-weight':600,'text-anchor':'middle'},`${6-s}ª`);
-  svgEl('line',{x1:x,y1:y0-3,x2:x,y2:y1,stroke:'#b7c4d0','stroke-width':s===0?3.2:2});
- }
- // Pestana e quatro casas horizontais.
- for(let fret=0;fret<=maxFret;fret++){
-  const y=y0+fret*dy;
-  svgEl('line',{x1:x0,y1:y,x2:x1,y2:y,stroke:fret===0?'#d5a85c':'#536273','stroke-width':fret===0?6:2.2});
-  if(fret<maxFret)svgEl('text',{x:64,y:y+dy/2+6,fill:'#f2c879','font-size':26,'font-weight':700,'text-anchor':'middle'},String(fret+1));
- }
-
-
- // Todas as posições são círculos clicáveis: cordas soltas acima da pestana e notas nas casas.
- for(let s=0;s<6;s++){
-  for(let fret=0;fret<=maxFret;fret++){
-   const x=x0+s*dx;
-   const y=fret===0?y0-13:y0+(fret-.5)*dy;
-   const g=svgEl('g',{class:'hit',tabindex:'0',role:'button','aria-label':`${6-s}ª corda, ${fret===0?'solta':`casa ${fret}`}`,'data-key':`${s}-${fret}`});
-   const hitArea=document.createElementNS(NS,'rect');
-   hitArea.setAttribute('x',x-31);
-   hitArea.setAttribute('y',fret===0?y0-45:y0+(fret-1)*dy);
-   hitArea.setAttribute('width',62);
-   hitArea.setAttribute('height',fret===0?45:dy);
-   hitArea.setAttribute('fill','transparent');
-   hitArea.setAttribute('pointer-events','all');
-   g.append(hitArea);
-   const circle=document.createElementNS(NS,'circle');
-   circle.setAttribute('class','hit-circle');circle.setAttribute('cx',x);circle.setAttribute('cy',y);circle.setAttribute('r',fret===0?23.07:26.67);
-   g.append(circle);
-   const mark=document.createElementNS(NS,'circle');
-   mark.setAttribute('class','selection-mark');mark.setAttribute('cx',x);mark.setAttribute('cy',y);mark.setAttribute('r',6);mark.setAttribute('fill','transparent');mark.setAttribute('pointer-events','none');g.append(mark);
-   g.addEventListener('click',()=>choose(s,fret,g));
-   g.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();choose(s,fret,g)}});
-   board.append(g);
+  board.innerHTML='';
+  if(horizontal){
+    board.setAttribute('viewBox','0 0 620 560');
+    board.style.width='min(100%, 760px)';
+  }else{
+    board.setAttribute('viewBox','0 0 560 620');
+    board.style.width='min(100%, 590px)';
   }
- }
+
+  const x0=horizontal?130:105;
+  const dx=horizontal?110:70;
+  const y0=horizontal?105:130;
+  const dy=horizontal?70:110;
+  const x1=horizontal?x0+4*dx:x0+5*dx;
+  const y1=horizontal?y0+5*dy:y0+4*dy;
+
+  // Cordas e identificação.
+  for(let s=0;s<6;s++){
+    if(horizontal){
+      const y=y0+s*dy;
+      svgEl('text',{x:45,y:y+9,fill:'#eef3f8','font-size':27,'font-weight':600,'text-anchor':'middle'},`${6-s}ª`);
+      svgEl('line',{x1:x0-3,y1:y,x2:x1,y2:y,stroke:'#b7c4d0','stroke-width':s===0?3.2:2});
+    }else{
+      const x=x0+s*dx;
+      svgEl('text',{x,y:48,fill:'#eef3f8','font-size':27,'font-weight':600,'text-anchor':'middle'},`${6-s}ª`);
+      svgEl('line',{x1:x,y1:y0-3,x2:x,y2:y1,stroke:'#b7c4d0','stroke-width':s===0?3.2:2});
+    }
+  }
+
+  // Pestana e quatro casas.
+  for(let fret=0;fret<=maxFret;fret++){
+    if(horizontal){
+      const x=x0+fret*dx;
+      svgEl('line',{x1:x,y1:y0,x2:x,y2:y0+5*dy,stroke:fret===0?'#d5a85c':'#536273','stroke-width':fret===0?6:2.2});
+      if(fret<maxFret)svgEl('text',{x:x+dx/2,y:64,fill:'#f2c879','font-size':26,'font-weight':700,'text-anchor':'middle'},String(fret+1));
+    }else{
+      const y=y0+fret*dy;
+      svgEl('line',{x1:x0,y1:y,x2:x1,y2:y,stroke:fret===0?'#d5a85c':'#536273','stroke-width':fret===0?6:2.2});
+      if(fret<maxFret)svgEl('text',{x:64,y:y+dy/2+6,fill:'#f2c879','font-size':26,'font-weight':700,'text-anchor':'middle'},String(fret+1));
+    }
+  }
+
+  // Todas as posições são círculos clicáveis.
+  for(let s=0;s<6;s++){
+    for(let fret=0;fret<=maxFret;fret++){
+      const x=horizontal?(fret===0?x0-13:x0+(fret-.5)*dx):x0+s*dx;
+      const y=horizontal?y0+s*dy:(fret===0?y0-13:y0+(fret-.5)*dy);
+      const g=svgEl('g',{class:'hit',tabindex:'0',role:'button','aria-label':`${6-s}ª corda, ${fret===0?'solta':`casa ${fret}`}`,'data-key':`${s}-${fret}`});
+      const hitArea=document.createElementNS(NS,'rect');
+      if(horizontal){
+        hitArea.setAttribute('x',fret===0?x0-45:x0+(fret-1)*dx);
+        hitArea.setAttribute('y',y-31);
+        hitArea.setAttribute('width',fret===0?45:dx);
+        hitArea.setAttribute('height',62);
+      }else{
+        hitArea.setAttribute('x',x-31);
+        hitArea.setAttribute('y',fret===0?y0-45:y0+(fret-1)*dy);
+        hitArea.setAttribute('width',62);
+        hitArea.setAttribute('height',fret===0?45:dy);
+      }
+      hitArea.setAttribute('fill','transparent');
+      hitArea.setAttribute('pointer-events','all');
+      g.append(hitArea);
+      const circle=document.createElementNS(NS,'circle');
+      circle.setAttribute('class','hit-circle');circle.setAttribute('cx',x);circle.setAttribute('cy',y);circle.setAttribute('r',fret===0?23.07:26.67);
+      g.append(circle);
+      const mark=document.createElementNS(NS,'circle');
+      mark.setAttribute('class','selection-mark');mark.setAttribute('cx',x);mark.setAttribute('cy',y);mark.setAttribute('r',6);mark.setAttribute('fill','transparent');mark.setAttribute('pointer-events','none');g.append(mark);
+      g.addEventListener('click',()=>choose(s,fret,g));
+      g.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();choose(s,fret,g)}});
+      board.append(g);
+    }
+  }
+  // Reapply already-found positions after changing the board orientation.
+  selected.forEach(key=>{
+    const [s,fret]=key.split('-').map(Number);
+    const g=board.querySelector(`[data-key="${key}"]`);
+    if(g){g.classList.add('selected');g.setAttribute('aria-pressed','true');addNoteLabel(g,s,fret,noteNames[(tuning[s]+fret)%12]);}
+  });
 }
 function updateProgress(){
  foundEl.textContent=selected.size;totalEl.textContent=locations.length;
@@ -151,9 +190,9 @@ function clearWrongSelection(){
 }
 function addNoteLabel(g,s,fret,note){
  const label=document.createElementNS(NS,'text');
- const x=105+s*70;
  // Keep the note label aligned with the actual center of each clickable circle.
- const y=fret===0?130-13:130+(fret-.5)*110;
+ const x=horizontal?(fret===0?130-13:130+(fret-.5)*110):105+s*70;
+ const y=horizontal?105+s*70:(fret===0?130-13:130+(fret-.5)*110);
  label.setAttribute('class','note-label');
  label.setAttribute('x',String(x));
  label.setAttribute('y',String(y));
@@ -200,6 +239,14 @@ function startRound(){
  updateProgress();drawBoard();
 }
 document.getElementById('restart').addEventListener('click',startRound);
+document.getElementById('rotateBoard').addEventListener('click',()=>{
+  horizontal=!horizontal;
+  const button=document.getElementById('rotateBoard');
+  button.setAttribute('aria-label',horizontal?'Girar braço para vertical':'Girar braço para horizontal');
+  board.setAttribute('aria-label',horizontal?'Diagrama horizontal do braço do violão':'Diagrama vertical do braço do violão');
+  wrongSelection=null;
+  drawBoard();
+});
 drawBoard();startRound();
 </script>
 </body>
