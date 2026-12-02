@@ -29,8 +29,8 @@ header{margin-bottom:20px}h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:0 0 5px}h
 .hit .hit-circle{fill:transparent;stroke:transparent;stroke-width:2.5}
 .hit:focus-visible .hit-circle{fill:#8bd3c722;stroke:#8bd3c7}
 .hit.selected .hit-circle{fill:#8bd3c7;stroke:#8bd3c7}
-.hit.wrong .hit-circle{fill:#d95f68;stroke:#f2a0a5}\n.hit.wrong .wrong-label{fill:#fff;font-size:18px;font-weight:900;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
-.hit.selected .selection-mark{fill:#10202a}
+.hit.wrong .hit-circle{fill:#d95f68;stroke:#f2a0a5}\n.hit.wrong .note-label{fill:#fff;font-size:23px;font-weight:900;text-anchor:middle;dominant-baseline:middle;pointer-events:none}\n.hit.selected .note-label{fill:#10202a;font-size:23px;font-weight:900;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.hit.selected .selection-mark{display:none}
 .legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin-top:12px}
 .keydot{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--accent);vertical-align:-2px;margin-right:5px}
 .note{color:var(--muted);font-size:.9rem}
@@ -100,14 +100,14 @@ function drawBoard(){
  // Cordas e identificação, como no diagrama das formas-base.
  for(let s=0;s<6;s++){
   const x=x0+s*dx;
-  svgEl('text',{x,y:48,fill:'#eef3f8','font-size':20,'text-anchor':'middle'},`${6-s}ª`);
+  svgEl('text',{x,y:48,fill:'#eef3f8','font-size':27,'font-weight':600,'text-anchor':'middle'},`${6-s}ª`);
   svgEl('line',{x1:x,y1:y0-3,x2:x,y2:y1,stroke:'#b7c4d0','stroke-width':s===0?3.2:2});
  }
  // Pestana e quatro casas horizontais.
  for(let fret=0;fret<=maxFret;fret++){
   const y=y0+fret*dy;
   svgEl('line',{x1:x0,y1:y,x2:x1,y2:y,stroke:fret===0?'#d5a85c':'#536273','stroke-width':fret===0?6:2.2});
-  if(fret<maxFret)svgEl('text',{x:64,y:y+dy/2+6,fill:'#f2c879','font-size':19,'font-weight':700,'text-anchor':'middle'},String(fret+1));
+  if(fret<maxFret)svgEl('text',{x:64,y:y+dy/2+6,fill:'#f2c879','font-size':26,'font-weight':700,'text-anchor':'middle'},String(fret+1));
  }
 
 
@@ -143,36 +143,50 @@ function updateProgress(){
 function clearWrongSelection(){
  if(!wrongSelection)return;
  wrongSelection.classList.remove('wrong');
- const label=wrongSelection.querySelector('.wrong-label');
+ const label=wrongSelection.querySelector('.note-label');
  if(label)label.remove();
  wrongSelection=null;
 }
+function addNoteLabel(g,s,fret,note){
+ const label=document.createElementNS(NS,'text');
+ const x=105+s*70;
+ // Keep the note label aligned with the actual center of each clickable circle.
+ const y=fret===0?130-13:130+(fret-.5)*110;
+ label.setAttribute('class','note-label');
+ label.setAttribute('x',String(x));
+ label.setAttribute('y',String(y));
+ label.setAttribute('text-anchor','middle');
+ label.setAttribute('dominant-baseline','middle');
+ label.textContent=note;
+ g.append(label);
+}
 function choose(s,fret,g){
  if(locked)return;
- // A resposta errada fica visível até o próximo clique.
- // As posições corretas permanecem marcadas durante toda a rodada.
+ // A resposta errada desaparece no próximo clique; as corretas permanecem.
  clearWrongSelection();
  const key=`${s}-${fret}`;
  if(selected.has(key))return;
  const clickedNote=noteNames[(tuning[s]+fret)%12];
  if((tuning[s]+fret)%12!==targetIndex){
   g.classList.add('wrong');
-  const label=document.createElementNS(NS,'text');
-  label.setAttribute('class','wrong-label');
-  label.setAttribute('x',String(105+s*70));
-  label.setAttribute('y',String(fret===0?132-13:132+(fret-.5)*112));
-  label.textContent=clickedNote;
-  g.append(label);
+  addNoteLabel(g,s,fret,clickedNote);
   wrongSelection=g;
   statusEl.textContent=`Essa posição é ${clickedNote}, não ${noteNames[targetIndex]}. Tente outra!`;
   statusEl.className='status bad';
   return;
  }
- selected.add(key);g.classList.add('selected');g.setAttribute('aria-pressed','true');
- statusEl.textContent='Boa! Essa posição está correta.';statusEl.className='status good';updateProgress();
+ selected.add(key);
+ g.classList.add('selected');
+ g.setAttribute('aria-pressed','true');
+ addNoteLabel(g,s,fret,clickedNote);
+ statusEl.textContent='Boa! Essa posição está correta.';
+ statusEl.className='status good';
+ updateProgress();
  if(selected.size===locations.length){
-  locked=true;statusEl.textContent='Perfeito! Você encontrou todas. Próxima rodada…';
-  if(roundTimer)clearTimeout(roundTimer);roundTimer=setTimeout(startRound,1100);
+  locked=true;
+  statusEl.textContent='Perfeito! Você encontrou todas. Próxima rodada…';
+  if(roundTimer)clearTimeout(roundTimer);
+  roundTimer=setTimeout(startRound,1100);
  }
 }
 function startRound(){
