@@ -23,6 +23,17 @@ header{margin-bottom:20px}h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:0 0 5px}h
 .progress-track{height:9px;flex:1;min-width:120px;background:#101923;border-radius:99px;overflow:hidden;border:1px solid #344454}
 .progress-fill{height:100%;width:0;background:var(--accent);transition:width .18s ease}
 .status{min-height:24px;color:var(--muted);font-size:.9rem;margin-top:8px}.status.good{color:var(--accent)}.status.bad{color:var(--wrong)}
+.note-picker{margin-top:18px;padding-top:14px;border-top:1px solid #344454}
+.note-picker-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.78rem;font-weight:700;letter-spacing:.04em}
+.note-picker-actions{display:flex;gap:6px}
+.note-picker-actions button{border:0;background:transparent;color:var(--accent);font:inherit;font-size:.82rem;cursor:pointer;padding:3px 5px}
+.note-options{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.note-option{position:relative;display:inline-flex;cursor:pointer}
+.note-option input{position:absolute;opacity:0;pointer-events:none}
+.note-option span{min-width:42px;text-align:center;padding:6px 10px;border:1px solid #536273;border-radius:9px;background:#202c3a;color:var(--muted);font-weight:700;transition:.15s}
+.note-option input:checked+span{background:#8bd3c7;color:#10202a;border-color:#8bd3c7}
+.note-option input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.note-picker-help{color:var(--muted);font-size:.78rem;margin-top:8px}
 .board-wrap{padding:8px 0 0}.board-tools{display:flex;justify-content:flex-end;margin-bottom:4px}.rotate-button{width:46px;height:46px;border:1px solid #536273;border-radius:50%;background:#202c3a;color:var(--text);display:grid;place-items:center;cursor:pointer}.rotate-button:hover{border-color:var(--accent);color:var(--accent)}.rotate-button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .board{display:block;width:min(100%,590px);height:auto;margin:0 auto;touch-action:manipulation}
 .hit{cursor:pointer;outline:none}
@@ -57,6 +68,11 @@ header{margin-bottom:20px}h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:0 0 5px}h
   <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
  </div>
  <div class="status" id="status" aria-live="polite">Encontre todas as notas F.</div>
+ <div class="note-picker" aria-label="Escolher notas para treinar">
+  <div class="note-picker-head"><span>NOTAS PARA TREINAR</span><div class="note-picker-actions"><button type="button" id="selectAllNotes">Todas</button><button type="button" id="clearNotes">Nenhuma</button></div></div>
+  <div class="note-options" id="noteOptions"></div>
+  <div class="note-picker-help">Todas as notas estão selecionadas. Desmarque as que ainda não quer praticar.</div>
+ </div>
 </section>
 
 <section class="card">
@@ -82,6 +98,26 @@ const totalEl=document.getElementById('total');
 const fillEl=document.getElementById('progressFill');
 const statusEl=document.getElementById('status');
 let targetIndex=5,locations=[],selected=new Set(),locked=false,roundTimer=null,wrongSelection=null;
+let enabledNotes=new Set(noteNames.map((_,index)=>index));
+const noteOptionsEl=document.getElementById('noteOptions');
+
+function renderNoteOptions(){
+ noteOptionsEl.innerHTML='';
+ noteNames.forEach((note,index)=>{
+  const label=document.createElement('label');label.className='note-option';
+  const input=document.createElement('input');input.type='checkbox';input.value=String(index);input.checked=enabledNotes.has(index);
+  input.addEventListener('change',()=>{
+   if(input.checked)enabledNotes.add(index);else enabledNotes.delete(index);
+   if(enabledNotes.size===0){
+    statusEl.textContent='Selecione pelo menos uma nota para jogar.';statusEl.className='status bad';
+    return;
+   }
+   startRound();
+  });
+  const chip=document.createElement('span');chip.textContent=note;
+  label.append(input,chip);noteOptionsEl.append(label);
+ });
+}
 
 function svgEl(tag,attrs,text){
  const el=document.createElementNS(NS,tag);
@@ -232,12 +268,24 @@ function choose(s,fret,g){
 }
 function startRound(){
  if(roundTimer)clearTimeout(roundTimer);
+ if(enabledNotes.size===0){
+  locked=true;statusEl.textContent='Selecione pelo menos uma nota para começar.';statusEl.className='status bad';
+  targetEl.textContent='—';locations=[];selected=new Set();foundEl.textContent='0';totalEl.textContent='0';fillEl.style.width='0%';drawBoard();return;
+ }
  locked=false;selected=new Set();clearWrongSelection();
- let next=Math.floor(Math.random()*12);while(next===targetIndex)next=Math.floor(Math.random()*12);
- targetIndex=next;locations=getLocations(targetIndex);targetEl.textContent=noteNames[targetIndex];
+ const choices=[...enabledNotes];
+ const available=choices.length>1?choices.filter(index=>index!==targetIndex):choices;
+ targetIndex=available[Math.floor(Math.random()*available.length)];
+ locations=getLocations(targetIndex);targetEl.textContent=noteNames[targetIndex];
  statusEl.textContent=`Encontre todas as ${locations.length} ocorrências de ${noteNames[targetIndex]}.`;statusEl.className='status';
  updateProgress();drawBoard();
 }
+document.getElementById('selectAllNotes').addEventListener('click',()=>{
+ enabledNotes=new Set(noteNames.map((_,index)=>index));renderNoteOptions();startRound();
+});
+document.getElementById('clearNotes').addEventListener('click',()=>{
+ enabledNotes.clear();renderNoteOptions();startRound();
+});
 document.getElementById('restart').addEventListener('click',startRound);
 document.getElementById('rotateBoard').addEventListener('click',()=>{
   horizontal=!horizontal;
@@ -247,7 +295,7 @@ document.getElementById('rotateBoard').addEventListener('click',()=>{
   wrongSelection=null;
   drawBoard();
 });
-drawBoard();startRound();
+renderNoteOptions();drawBoard();startRound();
 </script>
 </body>
 </html>
