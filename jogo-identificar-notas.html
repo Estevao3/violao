@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Violão — Identificar notas</title>
+<style>
+:root{--bg:#10151d;--panel:#19222e;--panel2:#202c3a;--text:#eef3f8;--muted:#a8b5c4;--accent:#8bd3c7;--gold:#f2c879;--line:#536273;--wrong:#e58c8c}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#10151d,#182432);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:28px 18px 48px}
+header{margin-bottom:20px}h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:0 0 5px}header p{color:var(--muted);margin:0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.link,.control{display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;border:1px solid #536273;border-radius:10px;background:#202c3a;color:var(--text);text-decoration:none;font:inherit;cursor:pointer}
+.link:hover,.control:hover{border-color:var(--accent)}
+.card{background:var(--panel);border:1px solid #2b3948;border-radius:18px;padding:20px;margin:15px 0;box-shadow:0 12px 35px #0003}
+.game-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.target-label{color:var(--muted);font-size:.9rem}
+.target-note{display:inline-grid;place-items:center;min-width:110px;height:100px;padding:8px 18px;border-radius:18px;background:var(--accent);color:#10202a;font-size:2.5rem;font-weight:850;line-height:1}
+.instruction{color:var(--muted);margin:10px 0 0}
+.question-area{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.answers-label{color:var(--muted);font-size:.78rem;font-weight:700;letter-spacing:.05em;margin:0 0 10px}
+.answers{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}
+.answer{min-height:64px;border:1px solid #536273;border-radius:12px;background:#202c3a;color:var(--text);font:700 1.35rem/1 system-ui,-apple-system,Segoe UI,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.answer:hover:not(:disabled){border-color:var(--accent);transform:translateY(-2px)}
+.answer:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.answer.correct{background:var(--accent);border-color:var(--accent);color:#10202a}
+.answer.wrong{background:#d95f68;border-color:#f2a0a5;color:#10202a}
+.answer:disabled{cursor:default}
+.status{min-height:28px;color:var(--muted);font-size:.95rem;margin-top:16px}
+.status.good{color:var(--accent)}.status.bad{color:var(--wrong)}
+.bottom-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.counter{font-size:.95rem;color:var(--muted)}.counter strong{color:var(--gold);font-size:1.1rem}
+.note{color:var(--muted);font-size:.9rem}
+@media(max-width:620px){main{padding:20px 12px 36px}.card{padding:15px}.answers{grid-template-columns:repeat(4,minmax(0,1fr))}.answer{min-height:58px}.target-note{min-width:90px;height:84px;font-size:2.1rem}.question-area{align-items:flex-start}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Jogo: identificar as notas</h1>
+<p>Veja o nome da nota e escolha a letra correspondente.</p>
+<div class="actions">
+<a class="link" href="index.html">← Voltar ao explorador de acordes</a>
+<a class="link" href="jogo-notas.html">Jogo: localizar notas ↗</a>
+</div>
+</header>
+
+<section class="card">
+ <div class="question-area">
+  <div>
+   <div class="target-label">QUAL É A LETRA DESSA NOTA?</div>
+   <p class="instruction">Escolha uma das sete opções abaixo.</p>
+  </div>
+  <div class="target-note" id="targetNote" aria-live="polite">Dó</div>
+ </div>
+</section>
+
+<section class="card">
+ <p class="answers-label">ESCOLHA A RESPOSTA</p>
+ <div class="answers" id="answers">
+  <button class="answer" type="button" data-note="A">A</button>
+  <button class="answer" type="button" data-note="B">B</button>
+  <button class="answer" type="button" data-note="C">C</button>
+  <button class="answer" type="button" data-note="D">D</button>
+  <button class="answer" type="button" data-note="E">E</button>
+  <button class="answer" type="button" data-note="F">F</button>
+  <button class="answer" type="button" data-note="G">G</button>
+ </div>
+ <div class="status" id="status" aria-live="polite">Qual é a letra correspondente a Dó?</div>
+ <div class="bottom-row">
+  <div class="counter">Acertos: <strong id="score">0</strong></div>
+  <button class="control" type="button" id="next">Pular nota</button>
+ </div>
+</section>
+
+<section class="card">
+ <p class="note">Referência: Dó = C · Ré = D · Mi = E · Fá = F · Sol = G · Lá = A · Si = B.</p>
+</section>
+</main>
+<script>
+const notes=[
+ {letter:'C',name:'Dó'},
+ {letter:'D',name:'Ré'},
+ {letter:'E',name:'Mi'},
+ {letter:'F',name:'Fá'},
+ {letter:'G',name:'Sol'},
+ {letter:'A',name:'Lá'},
+ {letter:'B',name:'Si'}
+];
+const targetEl=document.getElementById('targetNote');
+const statusEl=document.getElementById('status');
+const scoreEl=document.getElementById('score');
+const answerButtons=[...document.querySelectorAll('.answer')];
+let current=null,score=0,locked=false,nextTimer=null;
+
+function newRound(){
+ if(nextTimer)clearTimeout(nextTimer);
+ locked=false;
+ answerButtons.forEach(button=>{
+  button.disabled=false;
+  button.classList.remove('correct','wrong');
+ });
+ let next;
+ do{next=notes[Math.floor(Math.random()*notes.length)];}
+ while(current && next.letter===current.letter);
+ current=next;
+ targetEl.textContent=current.name;
+ statusEl.textContent=`Qual é a letra correspondente a ${current.name}?`;
+ statusEl.className='status';
+}
+function choose(letter,button){
+ if(locked)return;
+ if(letter===current.letter){
+  locked=true;
+  button.classList.add('correct');
+  answerButtons.forEach(item=>item.disabled=true);
+  score++;
+  scoreEl.textContent=score;
+  statusEl.textContent=`Isso! ${current.name} é representada pela letra ${current.letter}.`;
+  statusEl.className='status good';
+  nextTimer=setTimeout(newRound,1000);
+ }else{
+  button.classList.add('wrong');
+  button.disabled=true;
+  statusEl.textContent='Não é essa. Tente outra letra!';
+  statusEl.className='status bad';
+ }
+}
+answerButtons.forEach(button=>{
+ button.addEventListener('click',()=>choose(button.dataset.note,button));
+});
+document.getElementById('next').addEventListener('click',newRound);
+newRound();
+</script>
+</body>
+</html>
