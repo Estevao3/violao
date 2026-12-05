@@ -28,13 +28,16 @@ h1{font-size:clamp(1.7rem,4vw,2.5rem);margin:0 0 5px}header p,.note{color:var(--
 .zoom-dialog .diagram{width:min(100%,430px)}
 .zoom-close{position:absolute;top:12px;right:12px;width:40px;height:40px;border:1px solid #536273;border-radius:10px;background:#202c3a;color:var(--text);font-size:1.4rem;cursor:pointer}
 .zoom-close:hover{border-color:var(--accent)}
+.zoom-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:58px;border:1px solid #536273;border-radius:12px;background:#202c3a;color:var(--text);font-size:2rem;line-height:1;cursor:pointer;z-index:2}
+.zoom-nav:hover{border-color:var(--accent);color:var(--accent)}
+.zoom-prev{left:10px}.zoom-next{right:10px}
 .card:focus-visible,.zoom-close:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .description{font-size:.88rem;color:var(--muted);min-height:42px;margin:2px 0 0}
 .legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin-top:18px}
 .dot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#10202a;font-weight:800;font-size:12px;margin-right:5px}
 .explain{margin-top:18px;background:var(--panel);border:1px solid #2b3948;border-radius:16px;padding:16px}
 .explain strong{color:var(--gold)}
-@media(max-width:520px){main{padding:20px 12px 36px}.grid{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}.card{padding:12px}.description{min-height:58px}}
+@media(max-width:520px){main{padding:20px 12px 36px}.grid{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}.card{padding:12px}.description{min-height:58px}.zoom-overlay{padding:8px}.zoom-dialog{width:100%;padding:18px 46px 18px;max-height:94vh}.zoom-nav{width:34px;height:48px;font-size:1.7rem}.zoom-prev{left:5px}.zoom-next{right:5px}}
 </style>
 </head>
 <body>
@@ -48,6 +51,8 @@ h1{font-size:clamp(1.7rem,4vw,2.5rem);margin:0 0 5px}header p,.note{color:var(--
 <div class="zoom-overlay" id="zoomOverlay" role="presentation">
   <section class="zoom-dialog" role="dialog" aria-modal="true" aria-labelledby="zoomTitle" aria-describedby="zoomDescription">
     <button class="zoom-close" id="zoomClose" type="button" aria-label="Fechar">×</button>
+    <button class="zoom-nav zoom-prev" id="zoomPrev" type="button" aria-label="Forma anterior">‹</button>
+    <button class="zoom-nav zoom-next" id="zoomNext" type="button" aria-label="Próxima forma">›</button>
     <h2 id="zoomTitle"></h2>
     <p id="zoomDescription"></p>
     <div id="zoomDiagram"></div>
@@ -109,13 +114,23 @@ const zoomTitle=document.getElementById('zoomTitle');
 const zoomDescription=document.getElementById('zoomDescription');
 const zoomDiagram=document.getElementById('zoomDiagram');
 const zoomClose=document.getElementById('zoomClose');
+const zoomPrev=document.getElementById('zoomPrev');
+const zoomNext=document.getElementById('zoomNext');
 let previouslyFocused=null;
+let currentShapeIndex=0;
+let touchStartX=null;
+let touchStartY=null;
 
-function openZoom(shape){
-  previouslyFocused=document.activeElement;
+function showZoomShape(index){
+  currentShapeIndex=(index+shapes.length)%shapes.length;
+  const shape=shapes[currentShapeIndex];
   zoomTitle.textContent=`Forma ${shape.key} — ${shape.name}`;
   zoomDescription.textContent=`${shape.description} Notas do acorde: ${shape.tones}.`;
   zoomDiagram.replaceChildren(makeDiagram(shape));
+}
+function openZoom(shape){
+  previouslyFocused=document.activeElement;
+  showZoomShape(shapes.indexOf(shape));
   overlay.classList.add('open');
   document.body.style.overflow='hidden';
   zoomClose.focus();
@@ -126,11 +141,37 @@ function closeZoom(){
   zoomDiagram.replaceChildren();
   if(previouslyFocused)previouslyFocused.focus();
 }
+function previousShape(){showZoomShape(currentShapeIndex-1)}
+function nextShape(){showZoomShape(currentShapeIndex+1)}
+
 zoomClose.addEventListener('click',closeZoom);
+zoomPrev.addEventListener('click',previousShape);
+zoomNext.addEventListener('click',nextShape);
 overlay.addEventListener('click',event=>{if(event.target===overlay)closeZoom()});
 document.addEventListener('keydown',event=>{
-  if(event.key==='Escape' && overlay.classList.contains('open'))closeZoom();
+  if(!overlay.classList.contains('open'))return;
+  if(event.key==='Escape')closeZoom();
+  else if(event.key==='ArrowLeft')previousShape();
+  else if(event.key==='ArrowRight')nextShape();
 });
+
+// Deslizar horizontalmente no celular para trocar de forma.
+const zoomDialog=document.querySelector('.zoom-dialog');
+zoomDialog.addEventListener('touchstart',event=>{
+  if(event.touches.length!==1)return;
+  touchStartX=event.touches[0].clientX;
+  touchStartY=event.touches[0].clientY;
+},{passive:true});
+zoomDialog.addEventListener('touchend',event=>{
+  if(touchStartX===null || touchStartY===null)return;
+  const deltaX=event.changedTouches[0].clientX-touchStartX;
+  const deltaY=event.changedTouches[0].clientY-touchStartY;
+  if(Math.abs(deltaX)>45 && Math.abs(deltaX)>Math.abs(deltaY)*1.2){
+    if(deltaX<0)nextShape();else previousShape();
+  }
+  touchStartX=null;
+  touchStartY=null;
+},{passive:true});
 
 shapes.forEach(shape=>{
   const card=document.createElement('article');
