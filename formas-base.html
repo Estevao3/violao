@@ -54,31 +54,32 @@ h1{font-size:clamp(1.7rem,4vw,2.5rem);margin:0 0 5px}header p,.note{color:var(--
   </section>
 </div>
 <div class="legend">
-<span><i class="dot">1</i> dedo indicador</span><span><i class="dot">2</i> dedo médio</span>
-<span><i class="dot">3</i> dedo anelar</span><span><i class="dot">4</i> dedo mínimo</span>
+<span>As letras nas bolinhas indicam as notas pressionadas; os números abaixo do braço indicam os dedos.</span>
 <span>○ corda solta</span><span>× não tocar</span>
 </div>
 <section class="explain">
 <strong>Como interpretar:</strong>
-<p class="note">As cordas estão da mais grossa (6ª, Mi grave) à mais fina (1ª, Mi agudo). Os números indicam os dedos. O círculo dourado com “R” marca a fundamental do acorde. Estes são os formatos-base com cordas soltas; ao deslocá-los pelo braço, algumas cordas soltas precisam ser substituídas por pestanas ou por outras posições dos dedos.</p>
+<p class="note">As cordas estão da mais grossa (6ª, Mi grave) à mais fina (1ª, Mi agudo). As letras nas bolinhas indicam as notas pressionadas. A numeração abaixo do braço indica os dedos. O círculo dourado com “R” marca a fundamental do acorde. Estes são os formatos-base com cordas soltas; ao deslocá-los pelo braço, algumas cordas soltas precisam ser substituídas por pestanas ou por outras posições dos dedos.</p>
 </section>
 </main>
 <script>
 const NS='http://www.w3.org/2000/svg';
 const shapes=[
- {key:'C',name:'Dó maior',rootString:1,frets:[null,3,2,0,1,0],fingers:[0,3,2,0,1,0],description:'Fundamental C na 5ª corda, 3ª casa.'},
- {key:'A',name:'Lá maior',rootString:1,frets:[null,0,2,2,2,0],fingers:[0,0,1,2,3,0],description:'Fundamental A na 5ª corda solta.'},
- {key:'G',name:'Sol maior',rootString:0,frets:[3,2,0,0,0,3],fingers:[2,1,0,0,0,3],description:'Fundamental G na 6ª corda, 3ª casa.'},
- {key:'E',name:'Mi maior',rootString:0,frets:[0,2,2,1,0,0],fingers:[0,2,3,1,0,0],description:'Fundamental E na 6ª corda solta.'},
- {key:'D',name:'Ré maior',rootString:2,frets:[null,null,0,2,3,2],fingers:[0,0,0,1,3,2],description:'Fundamental D na 4ª corda solta.'}
+ {key:'C',name:'Dó maior',rootString:1,frets:[null,3,2,0,1,0],fingers:[0,3,2,0,1,0],description:'Fundamental C na 5ª corda, 3ª casa.',tones:'Dó, Mi e Sol'},
+ {key:'A',name:'Lá maior',rootString:1,frets:[null,0,2,2,2,0],fingers:[0,0,1,2,3,0],description:'Fundamental A na 5ª corda solta.',tones:'Lá, Dó♯ e Mi'},
+ {key:'G',name:'Sol maior',rootString:0,frets:[3,2,0,0,0,3],fingers:[2,1,0,0,0,3],description:'Fundamental G na 6ª corda, 3ª casa.',tones:'Sol, Si e Ré'},
+ {key:'E',name:'Mi maior',rootString:0,frets:[0,2,2,1,0,0],fingers:[0,2,3,1,0,0],description:'Fundamental E na 6ª corda solta.',tones:'Mi, Sol♯ e Si'},
+ {key:'D',name:'Ré maior',rootString:2,frets:[null,null,0,2,3,2],fingers:[0,0,0,1,3,2],description:'Fundamental D na 4ª corda solta.',tones:'Ré, Fá♯ e Lá'}
 ];
 function makeDiagram(shape){
  const svg=document.createElementNS(NS,'svg');
- svg.setAttribute('viewBox','0 0 320 480');svg.setAttribute('class','diagram');
+ svg.setAttribute('viewBox','0 0 320 510');svg.setAttribute('class','diagram');
  svg.setAttribute('role','img');svg.setAttribute('aria-label',`Diagrama do acorde ${shape.name}, forma ${shape.key}`);
  function el(tag,attrs,text){const e=document.createElementNS(NS,tag);Object.entries(attrs||{}).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;svg.append(e);return e}
  const x0=62,dx=48,y0=92,fh=88,x1=x0+5*dx,end=4,y1=y0+end*fh;
  const stringNames=['E','A','D','G','B','e'];
+ const chromaticNotes=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+ const openStringNotes=['E','A','D','G','B','E'];
  for(let s=0;s<6;s++){const x=x0+s*dx;el('line',{x1:x,y1:y0-3,x2:x,y2:y1,stroke:'#b7c4d0','stroke-width':s===0?3:1.7});el('text',{x,y:y0-42,fill:'#eef3f8','font-size':15,'text-anchor':'middle'},`${6-s}ª`);el('text',{x,y:y0-23,fill:'#a8b5c4','font-size':13,'text-anchor':'middle'},stringNames[s])}
  for(let fret=0;fret<=end;fret++){const y=y0+fret*fh;el('line',{x1:x0,y1:y,x2:x1,y2:y,stroke:fret===0?'#d5a85c':'#536273','stroke-width':fret===0?6:2});if(fret<end)el('text',{x:x0-18,y:y+fh/2+5,fill:'#f2c879','font-size':16,'font-weight':600,'text-anchor':'end'},String(fret+1))}
  el('text',{x:x0,y:y0-65,fill:'#f2c879','font-size':12},'PESTANA');
@@ -88,7 +89,14 @@ function makeDiagram(shape){
   if(fret===0){el('circle',{cx:x,cy:y0-10,r:12,fill:'none',stroke:'#8bd3c7','stroke-width':2});continue}
   const cy=y0+(fret-.5)*fh;
   el('circle',{cx:x,cy,r:16.4,fill:'#8bd3c7',stroke:'#10202a','stroke-width':1.5});
-  el('text',{x,y:cy+4,fill:'#10202a','font-size':14.7,'font-weight':800,'text-anchor':'middle'},String(shape.fingers[s]));
+  const noteIndex=(chromaticNotes.indexOf(openStringNotes[s])+fret)%12;
+  el('text',{x,y:cy+4,fill:'#10202a','font-size':14.7,'font-weight':800,'text-anchor':'middle'},chromaticNotes[noteIndex]);
+ }
+ // Numeração dos dedos em uma linha separada abaixo do braço.
+ el('text',{x:x0-16,y:y1+31,fill:'#a8b5c4','font-size':11,'text-anchor':'end'},'Dedo');
+ for(let s=0;s<6;s++){
+  const finger=shape.fingers[s],x=x0+s*dx;
+  if(finger>0)el('text',{x,y:y1+31,fill:'#f2c879','font-size':15,'font-weight':800,'text-anchor':'middle'},String(finger));
  }
  const rs=shape.rootString,rf=shape.frets[rs],rx=x0+rs*dx;
  if(rf===0)el('text',{x:rx,y:y0-25,fill:'#f2c879','font-size':11,'font-weight':700,'text-anchor':'middle'},'R');
@@ -106,7 +114,7 @@ let previouslyFocused=null;
 function openZoom(shape){
   previouslyFocused=document.activeElement;
   zoomTitle.textContent=`Forma ${shape.key} — ${shape.name}`;
-  zoomDescription.textContent=shape.description;
+  zoomDescription.textContent=`${shape.description} Notas do acorde: ${shape.tones}.`;
   zoomDiagram.replaceChildren(makeDiagram(shape));
   overlay.classList.add('open');
   document.body.style.overflow='hidden';
